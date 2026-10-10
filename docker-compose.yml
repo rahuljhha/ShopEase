@@ -1,0 +1,25 @@
+
+
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "5001:5000"
+
+  frontend:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+
+  database:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: devpassword123
+      MYSQL_DATABASE: shopease
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+volumes:
+  mysql_data:
