@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -16,6 +17,7 @@ pipeline {
                     test -f backend/Dockerfile
                     test -f backend/app.py
                     test -f backend/requirements.txt
+                    test -f backend/tests/test_app.py
                     test -f frontend/index.html
                     test -f docker-compose.yml
 
@@ -28,21 +30,41 @@ pipeline {
             steps {
                 sh '''
                     set -eu
+                    python3 -m py_compile backend/app.py
+                    echo "Python syntax check passed."
+                '''
+            }
+        }
 
-                    if command -v python3 >/dev/null 2>&1; then
-                        python3 -m py_compile backend/app.py
-                        echo "Python syntax check passed."
-                    else
-                        echo "Python3 is not installed on the Jenkins agent."
-                        exit 1
-                    fi
+        stage('Setup Test Environment') {
+            steps {
+                sh '''
+                    set -eu
+
+                    python3 -m venv .venv-ci
+                    .venv-ci/bin/python -m pip install --upgrade pip
+                    .venv-ci/bin/python -m pip install -r backend/requirements.txt
+
+                    echo "Test environment setup completed."
+                '''
+            }
+        }
+
+        stage('Automated Backend Tests') {
+            steps {
+                sh '''
+                    set -eu
+
+                    .venv-ci/bin/python -m pytest backend/tests/ -v
+
+                    echo "All backend tests passed."
                 '''
             }
         }
 
         stage('Build Summary') {
             steps {
-                echo 'ShopEase CI validation completed successfully.'
+                echo 'ShopEase CI validation and backend tests completed successfully.'
             }
         }
     }
