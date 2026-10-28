@@ -62,6 +62,17 @@ pipeline {
             }
         }
 
+        stage('Build Docker Image') {
+            steps {
+                sh '''
+                    set -eu
+                    docker build -t shopease-backend:${BUILD_NUMBER} ./backend
+                    docker images shopease-backend
+                '''
+            }
+        }
+
+
         stage('Build Summary') {
             steps {
                 echo 'ShopEase CI validation and backend tests completed successfully.'
